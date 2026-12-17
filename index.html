@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CHROORDENADAS</title>
+    <style>
+        /* Variables de entorno neón oscuro */
+        :root {
+            --bg-color: #090b10;
+            --surface: #121620;
+            --visor-bg: #080a0f;
+            --text: #ffffff;
+            --text-dim: #7b879c;
+            --accent: #00e5ff;
+            --orange: #ff6b00;
+            --neon-glow: 0 0 18px rgba(0, 229, 255, 0.35);
+            --orange-glow: 0 0 18px rgba(255, 107, 0, 0.35);
+        }
+
+        /* Reset estricto sin scroll ni selección accidental */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: var(--bg-color);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image:
+                radial-gradient(circle at 18% 12%, rgba(0, 229, 255, 0.07) 0%, transparent 45%),
+                radial-gradient(circle at 82% 88%, rgba(255, 107, 0, 0.07) 0%, transparent 45%);
+        }
+
+        /* Contenedor principal fluido ajustado a 100dvh */
+        .app-container {
+            width: 100%;
+            max-width: 540px;
+            height: 100dvh;
+            max-height: 820px;
+            padding: clamp(0.5rem, 1.4vh, 1rem);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: clamp(0.4rem, 1.1vh, 0.75rem);
+        }
+
+        /* 1. Visor superior */
+        .visor-section {
+            background: var(--surface);
+            border: 1px solid rgba(0, 229, 255, 0.22);
+            border-radius: 1.25rem;
+            padding: clamp(0.6rem, 1.6vh, 1rem);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), inset 0 0 22px rgba(0, 229, 255, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.5rem, 1.3vh, 0.85rem);
+            flex: 1;
+            min-height: 0;
+            justify-content: center;
+        }
+
+        .header-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .brand-pulse {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        .header-controls h1 {
+            font-size: clamp(0.9rem, 2vh, 1.1rem);
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            color: var(--accent);
+            text-shadow: 0 0 12px rgba(0, 229, 255, 0.55);
+            text-transform: uppercase;
+        }
+
+        .clear-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--text-dim);
+            padding: 0.22rem 0.65rem;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            transition: all 0.2s;
+        }
+
+        .clear-btn:hover {
+            color: #ff5252;
+            border-color: rgba(255, 82, 82, 0.6);
+            box-shadow: 0 0 12px rgba(255, 82, 82, 0.35);
+        }
+
+        /* Bloque de coordenadas (Lat / Lon) */
+        .coords-visor {
+            background: var(--visor-bg);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 1rem;
+            padding: clamp(0.65rem, 2vh, 1.15rem) clamp(0.45rem, 1.5vw, 0.85rem);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: clamp(0.75rem, 2.2vh, 1.35rem);
+            flex: 1;
+            min-height: 0;
+        }
+
+        .coord-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(0.28rem, 1.2vw, 0.55rem);
+            width: 100%;
+        }
+
+        /* Selector de eje N/S y E/W */
+        .axis-select {
+            appearance: none;
+            -webkit-appearance: none;
+            background: rgba(0, 229, 255, 0.1);
+            border: 1px solid rgba(0, 229, 255, 0.45);
+            color: var(--accent);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-weight: 900;
+            font-size: clamp(0.95rem, 2.4vh, 1.2rem);
+            width: clamp(36px, 9.5vw, 46px);
+            height: clamp(38px, 6.2vh, 48px);
+            border-radius: 0.65rem;
+            text-align: center;
+            text-align-last: center;
+            cursor: pointer;
+            outline: none;
+            box-shadow: 0 0 12px rgba(0, 229, 255, 0.15);
+            flex-shrink: 0;
+        }
+
+        .axis-select:focus {
+            border-color: var(--orange);
+            color: var(--orange);
+            box-shadow: var(--orange-glow);
+        }
+
+        .axis-select option {
+            background: var(--surface);
+            color: #ffffff;
+        }
+
+        /* Grupo de casilleros de dígitos 00 00,000 */
+        .digits-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(0.18rem, 0.9vw, 0.4rem);
+            flex: 1;
+            min-width: 0;
+        }
+
+        .sep-char {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-weight: 800;
+            font-size: clamp(0.95rem, 2.4vh, 1.25rem);
+            color: var(--text-dim);
+            flex-shrink: 0;
+            line-height: 1;
+            padding: 0 1px;
+        }
+
+        .sep-char.space-sep {
+            width: clamp(4px, 1.2vw, 10px);
+        }
+
+        .slot-btn {
+            width: clamp(28px, 8.2vw, 42px);
+            height: clamp(28px, 8.2vw, 42px);
+            max-height: clamp(32px, 5.8vh, 44px);
+            max-width: clamp(32px, 5.8vh, 44px);
+            border-radius: 50%;
+            border: 1.5px dashed rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.35);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-weight: 800;
+            font-size: clamp(0.75rem, 1.9vh, 0.95rem);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 1;
+            transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .slot-btn.active {
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 12px rgba(0, 229, 255, 0.55);
+            transform: scale(1.08);
+        }
+
+        .slot-btn.filled {
+            border-style: solid;
+            border-color: transparent;
+            box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.35), inset 0 2px 5px rgba(255, 255, 255, 0.35);
+        }
+
+        .slot-btn.filled.stroke-nine {
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.55), inset 0 0 6px rgba(0, 229, 255, 0.25);
+        }
+
+        .slot-btn.filled.active {
+            border: 2px solid var(--orange);
+            box-shadow: 0 0 14px rgba(255, 107, 0, 0.7);
+        }
+
+        /* Lectura de texto discreta */
+        .coord-readout {
+            text-align: center;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: clamp(0.78rem, 1.8vh, 0.92rem);
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: var(--orange);
+            flex-shrink: 0;
+        }
+
+        /* 2. Botones de acción */
+        .actions-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.65rem;
+            flex-shrink: 0;
+        }
+
+        .action-btn {
+            background: var(--surface);
+            border: 1px solid rgba(0, 229, 255, 0.35);
+            color: #ffffff;
+            padding: clamp(0.55rem, 1.5vh, 0.82rem) 0.65rem;
+            border-radius: 0.95rem;
+            font-size: 0.84rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .action-btn:hover {
+            border-color: var(--accent);
+            box-shadow: var(--neon-glow);
+            background: #171d2b;
+        }
+
+        .action-btn.secondary {
+            border-color: rgba(255, 107, 0, 0.42);
+        }
+
+        .action-btn.secondary:hover {
+            border-color: var(--orange);
+            box-shadow: var(--orange-glow);
+        }
+
+        .action-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* 3. Paleta inferior 2x5 */
+        .palette-section {
+            background: var(--surface);
+            border: 1px solid rgba(255, 107, 0, 0.22);
+            border-radius: 1.25rem;
+            padding: clamp(0.55rem, 1.5vh, 0.9rem);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), inset 0 0 22px rgba(255, 107, 0, 0.03);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: clamp(0.4rem, 1.2vh, 0.7rem);
+            justify-items: center;
+            align-items: center;
+            max-width: 340px;
+            width: 100%;
+        }
+
+        .palette-btn {
+            width: clamp(38px, 5.8vh, 52px);
+            height: clamp(38px, 5.8vh, 52px);
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-weight: 900;
+            font-size: 0.95rem;
+            box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.35), inset 0 2px 5px rgba(255, 255, 255, 0.35);
+        }
+
+        .palette-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .palette-btn:active {
+            transform: scale(0.92);
+        }
+
+        .palette-btn.nine-btn {
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 14px rgba(0, 229, 255, 0.6);
+        }
+
+        .palette-btn.dark-text {
+            color: #090b10;
+        }
+
+        .palette-btn.light-text {
+            color: #ffffff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+        }
+
+        /* 4. Footer */
+        .app-footer {
+            text-align: center;
+            font-size: 0.76rem;
+            color: var(--text-dim);
+            letter-spacing: 0.04em;
+            flex-shrink: 0;
+            padding: 0.1rem 0;
+        }
+
+        .app-footer a {
+            color: var(--accent);
+            text-decoration: none;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.35);
+            transition: color 0.2s ease, text-shadow 0.2s ease;
+        }
+
+        .app-footer a:hover {
+            color: var(--orange);
+            text-shadow: 0 0 12px rgba(255, 107, 0, 0.55);
+        }
+
+        /* Modal PNG limpio */
+        .modal {
+            position: fixed;
+            inset: 0;
+            height: 100dvh;
+            background: rgba(5, 7, 11, 0.9);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border: 1px solid rgba(0, 229, 255, 0.4);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), var(--neon-glow);
+            border-radius: 1.25rem;
+            padding: 1.15rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.9rem;
+            width: 100%;
+            max-width: 440px;
+            max-height: 88dvh;
+        }
+
+        .img-frame {
+            width: 100%;
+            background: #05070b;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.9rem;
+            padding: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #preview-img {
+            max-width: 100%;
+            max-height: 56dvh;
+            height: auto;
+            border-radius: 0.65rem;
+            display: block;
+            user-select: auto;
+            -webkit-user-select: auto;
+            -webkit-touch-callout: default;
+        }
+    </style>
+</head>
+<body>
+    <main class="app-container">
+        <!-- 1. Visor Superior -->
+        <section class="visor-section">
+            <div class="header-controls">
+                <div class="brand-wrap">
+                    <span class="brand-pulse"></span>
+                    <h1>CHROORDENADAS</h1>
+                </div>
+                <button type="button" class="clear-btn" id="clear-btn">LIMPIAR</button>
+            </div>
+
+            <div class="coords-visor">
+                <!-- Fila Latitud (N/S) -->
+                <div class="coord-row">
+                    <select id="lat-axis" class="axis-select" aria-label="Eje Latitud">
+                        <option value="N" selected>N</option>
+                        <option value="S">S</option>
+                    </select>
+                    <div class="digits-group" id="lat-slots"></div>
+                </div>
+
+                <!-- Fila Longitud (E/W) -->
+                <div class="coord-row">
+                    <select id="lon-axis" class="axis-select" aria-label="Eje Longitud">
+                        <option value="W" selected>W</option>
+                        <option value="E">E</option>
+                    </select>
+                    <div class="digits-group" id="lon-slots"></div>
+                </div>
+            </div>
+
+            <div class="coord-readout" id="coord-readout">N 00 00,000  W 00 00,000</div>
+        </section>
+
+        <!-- 2. Botones de Acción -->
+        <section class="actions-section">
+            <button type="button" class="action-btn" id="copy-btn">Copiar Coords</button>
+            <button type="button" class="action-btn secondary" id="download-btn">Descargar PNG</button>
+        </section>
+
+        <!-- 3. Paleta Inferior 2x5 -->
+        <section class="palette-section">
+            <div class="palette-grid" id="palette"></div>
+        </section>
+
+        <!-- 4. Footer -->
+        <footer class="app-footer">
+            Desarrollado por <a href="https://www.instagram.com/fran_giga/" target="_blank" rel="noopener noreferrer">fran_giga</a>
+        </footer>
+    </main>
+
+    <!-- Modal de Vista Previa PNG -->
+    <div class="modal" id="preview-modal" role="dialog" aria-modal="true">
+        <div class="modal-content">
+            <div class="img-frame">
+                <img id="preview-img" alt="CHROORDENADAS PNG">
+            </div>
+            <button type="button" class="action-btn" id="close-modal-btn" style="width: 100%;">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        // Mapa cromático exacto 0-9 de CHROMA-NUM
+        const COLOR_MAP = {
+            '0': '#FFFFFF', // Blanco
+            '1': '#FF1744', // Rojo
+            '2': '#FF7B00', // Naranja
+            '3': '#FFE600', // Amarillo
+            '4': '#00E676', // Verde
+            '5': '#00B0FF', // Azul
+            '6': '#3D5AFE', // Añil
+            '7': '#AA00FF', // Violeta
+            '8': '#8E99A8', // Gris
+            '9': '#05070B'  // Negro
+        };
+
+        // Estado: 7 dígitos para Latitud y 7 para Longitud (00 00,000)
+        const TOTAL_SLOTS = 7;
+        const latDigits = Array(TOTAL_SLOTS).fill('0');
+        const lonDigits = Array(TOTAL_SLOTS).fill('0');
+        let activeTarget = { row: 'lat', index: 0 };
+
+        const latAxisEl = document.getElementById('lat-axis');
+        const lonAxisEl = document.getElementById('lon-axis');
+        const latSlotsEl = document.getElementById('lat-slots');
+        const lonSlotsEl = document.getElementById('lon-slots');
+        const readoutEl = document.getElementById('coord-readout');
+        const paletteEl = document.getElementById('palette');
+        const clearBtn = document.getElementById('clear-btn');
+        const copyBtn = document.getElementById('copy-btn');
+        const downloadBtn = document.getElementById('download-btn');
+        const modal = document.getElementById('preview-modal');
+        const previewImg = document.getElementById('preview-img');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+
+        const slotButtons = { lat: [], lon: [] };
+
+        // Construir fila de 7 casilleros con formato 00 00,000
+        function buildSlotRow(container, rowKey) {
+            container.innerHTML = '';
+            for (let i = 0; i < TOTAL_SLOTS; i++) {
+                if (i === 2) {
+                    const space = document.createElement('span');
+                    space.className = 'sep-char space-sep';
+                    space.innerHTML = '&nbsp;';
+                    container.appendChild(space);
+                } else if (i === 4) {
+                    const comma = document.createElement('span');
+                    comma.className = 'sep-char';
+                    comma.textContent = ',';
+                    container.appendChild(comma);
+                }
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'slot-btn';
+                btn.setAttribute('aria-label', `${rowKey === 'lat' ? 'Latitud' : 'Longitud'} dígito ${i + 1}`);
+                btn.addEventListener('click', () => {
+                    activeTarget = { row: rowKey, index: i };
+                    updateUI();
+                });
+
+                container.appendChild(btn);
+                slotButtons[rowKey].push(btn);
+            }
+        }
+
+        // Generar paleta circular 2x5 (0-4 fila superior, 5-9 fila inferior)
+        Object.keys(COLOR_MAP).forEach(num => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'palette-btn';
+            btn.style.backgroundColor = COLOR_MAP[num];
+            btn.textContent = num;
+            btn.setAttribute('aria-label', num);
+
+            if (num === '0' || num === '3' || num === '4') {
+                btn.classList.add('dark-text');
+            } else {
+                btn.classList.add('light-text');
+            }
+            if (num === '9') {
+                btn.classList.add('nine-btn');
+            }
+
+            btn.addEventListener('click', () => setActiveDigit(num));
+            paletteEl.appendChild(btn);
+        });
+
+        // Asignar color/dígito al casillero activo y avanzar al siguiente
+        function setActiveDigit(num) {
+            const { row, index } = activeTarget;
+            if (row === 'lat') {
+                latDigits[index] = num;
+                if (index < TOTAL_SLOTS - 1) {
+                    activeTarget.index++;
+                } else {
+                    activeTarget = { row: 'lon', index: 0 };
+                }
+            } else {
+                lonDigits[index] = num;
+                if (index < TOTAL_SLOTS - 1) {
+                    activeTarget.index++;
+                }
+            }
+            updateUI();
+        }
+
+        function formatDigits(arr) {
+            return `${arr[0]}${arr[1]} ${arr[2]}${arr[3]},${arr[4]}${arr[5]}${arr[6]}`;
+        }
+
+        function updateUI() {
+            ['lat', 'lon'].forEach(rowKey => {
+                const digits = rowKey === 'lat' ? latDigits : lonDigits;
+                slotButtons[rowKey].forEach((btn, i) => {
+                    const digit = digits[i];
+                    btn.className = 'slot-btn filled';
+                    btn.style.backgroundColor = COLOR_MAP[digit];
+                    btn.textContent = '';
+
+                    if (digit === '9') {
+                        btn.classList.add('stroke-nine');
+                    }
+                    if (activeTarget.row === rowKey && activeTarget.index === i) {
+                        btn.classList.add('active');
+                    }
+                });
+            });
+
+            readoutEl.textContent = `${latAxisEl.value} ${formatDigits(latDigits)}  ${lonAxisEl.value} ${formatDigits(lonDigits)}`;
+        }
+
+        // Soporte de teclado físico (opcional en PC)
+        window.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') {
+                setActiveDigit(e.key);
+            }
+        });
+
+        latAxisEl.addEventListener('change', updateUI);
+        lonAxisEl.addEventListener('change', updateUI);
+
+        clearBtn.addEventListener('click', () => {
+            latDigits.fill('0');
+            lonDigits.fill('0');
+            activeTarget = { row: 'lat', index: 0 };
+            updateUI();
+        });
+
+        // Copiar coordenadas al portapapeles
+        copyBtn.addEventListener('click', () => {
+            const text = `${latAxisEl.value} ${formatDigits(latDigits)} ${lonAxisEl.value} ${formatDigits(lonDigits)}`;
+            const showFeedback = () => {
+                const original = copyBtn.textContent;
+                copyBtn.textContent = '¡Copiado!';
+                copyBtn.style.borderColor = '#00e5ff';
+                copyBtn.style.boxShadow = '0 0 18px rgba(0, 229, 255, 0.45)';
+                setTimeout(() => {
+                    copyBtn.textContent = original;
+                    copyBtn.style.borderColor = '';
+                    copyBtn.style.boxShadow = '';
+                }, 1500);
+            };
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(showFeedback).catch(() => fallbackCopy(text, showFeedback));
+            } else {
+                fallbackCopy(text, showFeedback);
+            }
+        });
+
+        function fallbackCopy(text, onSuccess) {
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                if (document.execCommand('copy')) onSuccess();
+                document.body.removeChild(textarea);
+            } catch (e) {}
+        }
+
+        // Generar PNG con ancho fijo de 300px y fondo blanco puro (#ffffff) igual que CHROMA-NUM
+        function generateCoordsCanvas() {
+            const canvas = document.createElement('canvas');
+            const targetWidth = 300;
+            const paddingX = 12;
+            const paddingY = 14;
+            const rowGap = 16;
+            const axisWidth = 22;
+            const dotDiameter = 28;
+            const radius = dotDiameter / 2;
+            const dotGap = 4;
+            const spaceGap = 10;
+            const commaWidth = 8;
+
+            canvas.width = targetWidth;
+            canvas.height = (paddingY * 2) + (dotDiameter * 2) + rowGap;
+
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Ancho total de una fila: Eje + 7 círculos + 6 huecos base + espacio + coma
+            const rowContentWidth = axisWidth + (7 * dotDiameter) + (6 * dotGap) + (spaceGap - dotGap) + commaWidth;
+            const startX = (targetWidth - rowContentWidth) / 2;
+
+            function drawRow(axisChar, digits, centerY) {
+                let cursorX = startX;
+
+                // Letra del eje (N/S/E/W)
+                ctx.fillStyle = '#090b10';
+                ctx.font = '800 18px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(axisChar, cursorX, centerY + 1);
+                cursorX += axisWidth;
+
+                for (let i = 0; i < TOTAL_SLOTS; i++) {
+                    if (i === 2) {
+                        cursorX += (spaceGap - dotGap);
+                    } else if (i === 4) {
+                        ctx.fillStyle = '#57606a';
+                        ctx.font = '800 18px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(',', cursorX + (commaWidth / 2) - 1, centerY + 5);
+                        cursorX += commaWidth;
+                    }
+
+                    const cx = cursorX + radius;
+                    const digit = digits[i];
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(cx, centerY, radius, 0, Math.PI * 2);
+                    ctx.fillStyle = COLOR_MAP[digit];
+                    ctx.shadowColor = 'rgba(9, 11, 16, 0.14)';
+                    ctx.shadowBlur = 4;
+                    ctx.shadowOffsetY = 1.5;
+                    ctx.fill();
+                    ctx.restore();
+
+                    // Borde gris claro sutil en el círculo blanco (0)
+                    if (digit === '0') {
+                        ctx.beginPath();
+                        ctx.arc(cx, centerY, radius - 0.75, 0, Math.PI * 2);
+                        ctx.strokeStyle = '#d0d7de';
+                        ctx.lineWidth = 1.5;
+                        ctx.stroke();
+                    }
+
+                    cursorX += dotDiameter + dotGap;
+                }
+            }
+
+            drawRow(latAxisEl.value, latDigits, paddingY + radius);
+            drawRow(lonAxisEl.value, lonDigits, paddingY + dotDiameter + rowGap + radius);
+
+            return canvas;
+        }
+
+        downloadBtn.addEventListener('click', () => {
+            const canvas = generateCoordsCanvas();
+            previewImg.src = canvas.toDataURL('image/png');
+
+            canvas.toBlob(blob => {
+                if (!blob) return;
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `chroordenadas-${latAxisEl.value}${latDigits.join('')}-${lonAxisEl.value}${lonDigits.join('')}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }, 'image/png');
+
+            modal.classList.add('active');
+        });
+
+        closeModalBtn.addEventListener('click', () => modal.classList.remove('active'));
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('active');
+        });
+
+        // Inicialización
+        buildSlotRow(latSlotsEl, 'lat');
+        buildSlotRow(lonSlotsEl, 'lon');
+        updateUI();
+    </script>
+</body>
+</html>
