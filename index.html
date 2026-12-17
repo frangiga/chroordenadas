@@ -120,7 +120,7 @@
             background: var(--visor-bg);
             border: 1px solid rgba(255, 255, 255, 0.07);
             border-radius: 1rem;
-            padding: clamp(0.65rem, 2vh, 1.15rem) clamp(0.4rem, 1.2vw, 0.75rem);
+            padding: clamp(0.65rem, 2vh, 1.15rem) clamp(0.35rem, 1vw, 0.65rem);
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -133,7 +133,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: clamp(0.24rem, 1vw, 0.5rem);
+            gap: clamp(0.2rem, 0.8vw, 0.45rem);
             width: 100%;
         }
 
@@ -145,9 +145,9 @@
             color: var(--accent);
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-weight: 900;
-            font-size: clamp(0.92rem, 2.3vh, 1.15rem);
-            width: clamp(34px, 8.8vw, 44px);
-            height: clamp(36px, 5.8vh, 46px);
+            font-size: clamp(0.9rem, 2.2vh, 1.12rem);
+            width: clamp(32px, 8vw, 42px);
+            height: clamp(34px, 5.5vh, 44px);
             border-radius: 0.65rem;
             text-align: center;
             text-align-last: center;
@@ -172,7 +172,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: clamp(0.15rem, 0.75vw, 0.34rem);
+            gap: clamp(0.12rem, 0.6vw, 0.28rem);
             flex: 1;
             min-width: 0;
         }
@@ -180,14 +180,14 @@
         .sep-char {
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-weight: 800;
-            font-size: clamp(0.9rem, 2.2vh, 1.2rem);
+            font-size: clamp(0.85rem, 2vh, 1.12rem);
             color: var(--text-dim);
             flex-shrink: 0;
             line-height: 1;
         }
 
         .sep-char.deg-sep {
-            margin-right: clamp(3px, 1vw, 8px);
+            margin-right: clamp(2px, 0.8vw, 6px);
             padding-left: 1px;
         }
 
@@ -196,17 +196,17 @@
         }
 
         .slot-btn {
-            width: clamp(26px, 7.6vw, 39px);
-            height: clamp(26px, 7.6vw, 39px);
-            max-height: clamp(30px, 5.4vh, 42px);
-            max-width: clamp(30px, 5.4vh, 42px);
+            width: clamp(24px, 6.7vw, 36px);
+            height: clamp(24px, 6.7vw, 36px);
+            max-height: clamp(28px, 5vh, 38px);
+            max-width: clamp(28px, 5vh, 38px);
             border-radius: 50%;
             border: 1.5px dashed rgba(255, 255, 255, 0.25);
             background: rgba(255, 255, 255, 0.04);
             color: rgba(255, 255, 255, 0.35);
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-weight: 800;
-            font-size: clamp(0.72rem, 1.8vh, 0.9rem);
+            font-size: clamp(0.7rem, 1.7vh, 0.88rem);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -240,9 +240,9 @@
         .coord-readout {
             text-align: center;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: clamp(0.76rem, 1.75vh, 0.9rem);
+            font-size: clamp(0.74rem, 1.7vh, 0.88rem);
             font-weight: 700;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.05em;
             color: var(--orange);
             flex-shrink: 0;
         }
@@ -445,6 +445,7 @@
             </div>
 
             <div class="coords-visor">
+                <!-- Fila Latitud: 00° 00,000 (7 dígitos) -->
                 <div class="coord-row">
                     <select id="lat-axis" class="axis-select" aria-label="Eje Latitud">
                         <option value="N" selected>N</option>
@@ -453,6 +454,7 @@
                     <div class="digits-group" id="lat-slots"></div>
                 </div>
 
+                <!-- Fila Longitud: 000° 00,000 (8 dígitos) -->
                 <div class="coord-row">
                     <select id="lon-axis" class="axis-select" aria-label="Eje Longitud">
                         <option value="W" selected>W</option>
@@ -462,7 +464,7 @@
                 </div>
             </div>
 
-            <div class="coord-readout" id="coord-readout">N 00° 00,000  W 00° 00,000</div>
+            <div class="coord-readout" id="coord-readout">N 00° 00,000  W 000° 00,000</div>
         </section>
 
         <section class="actions-section">
@@ -503,9 +505,15 @@
                 '9': '#05070B'
             };
 
-            const TOTAL_SLOTS = 7;
+            // Latitud: 2 grados + 2 enteros + 3 decimales = 7 dígitos (00° 00,000)
+            // Longitud: 3 grados + 2 enteros + 3 decimales = 8 dígitos (000° 00,000)
+            const ROW_CONFIG = {
+                lat: { count: 7, degIndex: 2, commaIndex: 4 },
+                lon: { count: 8, degIndex: 3, commaIndex: 5 }
+            };
+
             const latDigits = ['0', '0', '0', '0', '0', '0', '0'];
-            const lonDigits = ['0', '0', '0', '0', '0', '0', '0'];
+            const lonDigits = ['0', '0', '0', '0', '0', '0', '0', '0'];
             let activeTarget = { row: 'lat', index: 0 };
 
             const latAxisEl = document.getElementById('lat-axis');
@@ -524,16 +532,17 @@
             const slotButtons = { lat: [], lon: [] };
 
             function buildSlotRow(container, rowKey) {
+                const cfg = ROW_CONFIG[rowKey];
                 container.innerHTML = '';
                 slotButtons[rowKey] = [];
 
-                for (let i = 0; i < TOTAL_SLOTS; i++) {
-                    if (i === 2) {
+                for (let i = 0; i < cfg.count; i++) {
+                    if (i === cfg.degIndex) {
                         const deg = document.createElement('span');
                         deg.className = 'sep-char deg-sep';
                         deg.textContent = '\u00B0';
                         container.appendChild(deg);
-                    } else if (i === 4) {
+                    } else if (i === cfg.commaIndex) {
                         const comma = document.createElement('span');
                         comma.className = 'sep-char comma-sep';
                         comma.textContent = ',';
@@ -585,24 +594,30 @@
             function setActiveDigit(num) {
                 const row = activeTarget.row;
                 const index = activeTarget.index;
+                const cfg = ROW_CONFIG[row];
+
                 if (row === 'lat') {
                     latDigits[index] = num;
-                    if (index < TOTAL_SLOTS - 1) {
+                    if (index < cfg.count - 1) {
                         activeTarget.index = index + 1;
                     } else {
                         activeTarget = { row: 'lon', index: 0 };
                     }
                 } else {
                     lonDigits[index] = num;
-                    if (index < TOTAL_SLOTS - 1) {
+                    if (index < cfg.count - 1) {
                         activeTarget.index = index + 1;
                     }
                 }
                 updateUI();
             }
 
-            function formatDigits(arr) {
+            function formatLatDigits(arr) {
                 return arr[0] + arr[1] + '\u00B0 ' + arr[2] + arr[3] + ',' + arr[4] + arr[5] + arr[6];
+            }
+
+            function formatLonDigits(arr) {
+                return arr[0] + arr[1] + arr[2] + '\u00B0 ' + arr[3] + arr[4] + ',' + arr[5] + arr[6] + arr[7];
             }
 
             function updateUI() {
@@ -627,7 +642,7 @@
                     }
                 }
 
-                readoutEl.textContent = latAxisEl.value + ' ' + formatDigits(latDigits) + '  ' + lonAxisEl.value + ' ' + formatDigits(lonDigits);
+                readoutEl.textContent = latAxisEl.value + ' ' + formatLatDigits(latDigits) + '  ' + lonAxisEl.value + ' ' + formatLonDigits(lonDigits);
             }
 
             window.addEventListener('keydown', function (e) {
@@ -640,16 +655,14 @@
             lonAxisEl.addEventListener('change', updateUI);
 
             clearBtn.addEventListener('click', function () {
-                for (let i = 0; i < TOTAL_SLOTS; i++) {
-                    latDigits[i] = '0';
-                    lonDigits[i] = '0';
-                }
+                for (let i = 0; i < latDigits.length; i++) latDigits[i] = '0';
+                for (let j = 0; j < lonDigits.length; j++) lonDigits[j] = '0';
                 activeTarget = { row: 'lat', index: 0 };
                 updateUI();
             });
 
             copyBtn.addEventListener('click', function () {
-                const text = latAxisEl.value + ' ' + formatDigits(latDigits) + ' ' + lonAxisEl.value + ' ' + formatDigits(lonDigits);
+                const text = latAxisEl.value + ' ' + formatLatDigits(latDigits) + ' ' + lonAxisEl.value + ' ' + formatLonDigits(lonDigits);
                 const showFeedback = function () {
                     const original = copyBtn.textContent;
                     copyBtn.textContent = '\u00A1Copiado!';
@@ -691,13 +704,13 @@
                 const targetWidth = 300;
                 const paddingY = 14;
                 const rowGap = 16;
-                const axisWidth = 20;
-                const dotDiameter = 25;
+                const axisWidth = 18;
+                const dotDiameter = 22;
                 const radius = dotDiameter / 2;
-                const dotGap = 3.5;
-                const degWidth = 14;
-                const degExtraSpace = 7;
-                const commaWidth = 7;
+                const dotGap = 3;
+                const degWidth = 13;
+                const degExtraSpace = 6;
+                const commaWidth = 6.5;
 
                 canvas.width = targetWidth;
                 canvas.height = (paddingY * 2) + (dotDiameter * 2) + rowGap;
@@ -709,37 +722,35 @@
                 ctx.fillStyle = '#ffffff';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-                const rowContentWidth =
-                    axisWidth +
-                    (7 * dotDiameter) +
-                    (6 * dotGap) +
-                    degWidth +
-                    degExtraSpace +
-                    commaWidth;
+                function drawRow(axisChar, digits, cfg, centerY) {
+                    const rowContentWidth =
+                        axisWidth +
+                        (cfg.count * dotDiameter) +
+                        ((cfg.count - 1) * dotGap) +
+                        degWidth +
+                        degExtraSpace +
+                        commaWidth;
 
-                const startX = Math.round(Math.max(8, (targetWidth - rowContentWidth) / 2));
-
-                function drawRow(axisChar, digits, centerY) {
-                    let cursorX = startX;
+                    let cursorX = Math.round(Math.max(6, (targetWidth - rowContentWidth) / 2));
 
                     ctx.fillStyle = '#090b10';
-                    ctx.font = '800 17px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+                    ctx.font = '800 16px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
                     ctx.textAlign = 'left';
                     ctx.textBaseline = 'middle';
                     ctx.fillText(axisChar, cursorX, Math.round(centerY) + 1);
                     cursorX += axisWidth;
 
-                    for (let i = 0; i < TOTAL_SLOTS; i++) {
-                        if (i === 2) {
+                    for (let i = 0; i < cfg.count; i++) {
+                        if (i === cfg.degIndex) {
                             ctx.fillStyle = '#57606a';
-                            ctx.font = '800 17px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+                            ctx.font = '800 16px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
                             ctx.textAlign = 'center';
                             ctx.textBaseline = 'middle';
                             ctx.fillText('\u00B0', Math.round(cursorX + (degWidth / 2)), Math.round(centerY) + 1);
                             cursorX += degWidth + degExtraSpace;
-                        } else if (i === 4) {
+                        } else if (i === cfg.commaIndex) {
                             ctx.fillStyle = '#57606a';
-                            ctx.font = '800 17px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+                            ctx.font = '800 16px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
                             ctx.textAlign = 'center';
                             ctx.textBaseline = 'middle';
                             ctx.fillText(',', Math.round(cursorX + (commaWidth / 2)) - 1, Math.round(centerY) + 4);
@@ -771,8 +782,8 @@
                     }
                 }
 
-                drawRow(latAxisEl.value, latDigits, paddingY + radius);
-                drawRow(lonAxisEl.value, lonDigits, paddingY + dotDiameter + rowGap + radius);
+                drawRow(latAxisEl.value, latDigits, ROW_CONFIG.lat, paddingY + radius);
+                drawRow(lonAxisEl.value, lonDigits, ROW_CONFIG.lon, paddingY + dotDiameter + rowGap + radius);
 
                 return canvas;
             }
