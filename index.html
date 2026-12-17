@@ -688,7 +688,6 @@
 
             function generateCoordsCanvas() {
                 const canvas = document.createElement('canvas');
-                const scale = 4; // Alta resolución 4x (1200px reales) manteniendo las proporciones de 300px
                 const targetWidth = 300;
                 const paddingY = 14;
                 const rowGap = 16;
@@ -699,16 +698,16 @@
                 const degWidth = 14;
                 const degExtraSpace = 7;
                 const commaWidth = 7;
-                const targetHeight = (paddingY * 2) + (dotDiameter * 2) + rowGap;
 
-                canvas.width = targetWidth * scale;
-                canvas.height = targetHeight * scale;
+                canvas.width = targetWidth;
+                canvas.height = (paddingY * 2) + (dotDiameter * 2) + rowGap;
 
                 const ctx = canvas.getContext('2d');
-                ctx.scale(scale, scale);
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
 
                 ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, 0, targetWidth, targetHeight);
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
 
                 const rowContentWidth =
                     axisWidth +
@@ -718,7 +717,7 @@
                     degExtraSpace +
                     commaWidth;
 
-                const startX = Math.max(8, (targetWidth - rowContentWidth) / 2);
+                const startX = Math.round(Math.max(8, (targetWidth - rowContentWidth) / 2));
 
                 function drawRow(axisChar, digits, centerY) {
                     let cursorX = startX;
@@ -727,7 +726,7 @@
                     ctx.font = '800 17px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
                     ctx.textAlign = 'left';
                     ctx.textBaseline = 'middle';
-                    ctx.fillText(axisChar, cursorX, centerY + 1);
+                    ctx.fillText(axisChar, cursorX, Math.round(centerY) + 1);
                     cursorX += axisWidth;
 
                     for (let i = 0; i < TOTAL_SLOTS; i++) {
@@ -736,14 +735,14 @@
                             ctx.font = '800 17px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
                             ctx.textAlign = 'center';
                             ctx.textBaseline = 'middle';
-                            ctx.fillText('\u00B0', cursorX + (degWidth / 2), centerY + 1);
+                            ctx.fillText('\u00B0', Math.round(cursorX + (degWidth / 2)), Math.round(centerY) + 1);
                             cursorX += degWidth + degExtraSpace;
                         } else if (i === 4) {
                             ctx.fillStyle = '#57606a';
                             ctx.font = '800 17px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
                             ctx.textAlign = 'center';
                             ctx.textBaseline = 'middle';
-                            ctx.fillText(',', cursorX + (commaWidth / 2) - 1, centerY + 4);
+                            ctx.fillText(',', Math.round(cursorX + (commaWidth / 2)) - 1, Math.round(centerY) + 4);
                             cursorX += commaWidth;
                         }
 
@@ -754,9 +753,9 @@
                         ctx.beginPath();
                         ctx.arc(cx, centerY, radius, 0, Math.PI * 2);
                         ctx.fillStyle = COLOR_MAP[digit];
-                        ctx.shadowColor = 'rgba(9, 11, 16, 0.14)';
-                        ctx.shadowBlur = 4;
-                        ctx.shadowOffsetY = 1.5;
+                        ctx.shadowColor = 'rgba(9, 11, 16, 0.12)';
+                        ctx.shadowBlur = 2.5;
+                        ctx.shadowOffsetY = 1;
                         ctx.fill();
                         ctx.restore();
 
@@ -764,7 +763,7 @@
                             ctx.beginPath();
                             ctx.arc(cx, centerY, radius - 0.75, 0, Math.PI * 2);
                             ctx.strokeStyle = '#d0d7de';
-                            ctx.lineWidth = 1.5;
+                            ctx.lineWidth = 1.25;
                             ctx.stroke();
                         }
 
