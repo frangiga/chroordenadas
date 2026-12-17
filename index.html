@@ -688,6 +688,7 @@
 
             function generateCoordsCanvas() {
                 const canvas = document.createElement('canvas');
+                const scale = 4; // Alta resolución 4x (1200px reales) manteniendo las proporciones de 300px
                 const targetWidth = 300;
                 const paddingY = 14;
                 const rowGap = 16;
@@ -698,13 +699,16 @@
                 const degWidth = 14;
                 const degExtraSpace = 7;
                 const commaWidth = 7;
+                const targetHeight = (paddingY * 2) + (dotDiameter * 2) + rowGap;
 
-                canvas.width = targetWidth;
-                canvas.height = (paddingY * 2) + (dotDiameter * 2) + rowGap;
+                canvas.width = targetWidth * scale;
+                canvas.height = targetHeight * scale;
 
                 const ctx = canvas.getContext('2d');
+                ctx.scale(scale, scale);
+
                 ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillRect(0, 0, targetWidth, targetHeight);
 
                 const rowContentWidth =
                     axisWidth +
