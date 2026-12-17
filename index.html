@@ -125,7 +125,7 @@
             background: var(--visor-bg);
             border: 1px solid rgba(255, 255, 255, 0.07);
             border-radius: 1rem;
-            padding: clamp(0.65rem, 2vh, 1.15rem) clamp(0.45rem, 1.5vw, 0.85rem);
+            padding: clamp(0.65rem, 2vh, 1.15rem) clamp(0.4rem, 1.2vw, 0.75rem);
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -138,7 +138,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: clamp(0.28rem, 1.2vw, 0.55rem);
+            gap: clamp(0.24rem, 1vw, 0.5rem);
             width: 100%;
         }
 
@@ -151,9 +151,9 @@
             color: var(--accent);
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-weight: 900;
-            font-size: clamp(0.95rem, 2.4vh, 1.2rem);
-            width: clamp(36px, 9.5vw, 46px);
-            height: clamp(38px, 6.2vh, 48px);
+            font-size: clamp(0.92rem, 2.3vh, 1.15rem);
+            width: clamp(34px, 8.8vw, 44px);
+            height: clamp(36px, 5.8vh, 46px);
             border-radius: 0.65rem;
             text-align: center;
             text-align-last: center;
@@ -174,12 +174,12 @@
             color: #ffffff;
         }
 
-        /* Grupo de casilleros de dígitos 00 00,000 */
+        /* Grupo de casilleros de dígitos 00° 00,000 */
         .digits-group {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: clamp(0.18rem, 0.9vw, 0.4rem);
+            gap: clamp(0.15rem, 0.75vw, 0.34rem);
             flex: 1;
             min-width: 0;
         }
@@ -187,29 +187,34 @@
         .sep-char {
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-weight: 800;
-            font-size: clamp(0.95rem, 2.4vh, 1.25rem);
+            font-size: clamp(0.9rem, 2.2vh, 1.2rem);
             color: var(--text-dim);
             flex-shrink: 0;
             line-height: 1;
+        }
+
+        .sep-char.deg-sep {
+            color: var(--accent);
+            margin-right: clamp(3px, 1vw, 8px);
+            padding-left: 1px;
+        }
+
+        .sep-char.comma-sep {
             padding: 0 1px;
         }
 
-        .sep-char.space-sep {
-            width: clamp(4px, 1.2vw, 10px);
-        }
-
         .slot-btn {
-            width: clamp(28px, 8.2vw, 42px);
-            height: clamp(28px, 8.2vw, 42px);
-            max-height: clamp(32px, 5.8vh, 44px);
-            max-width: clamp(32px, 5.8vh, 44px);
+            width: clamp(26px, 7.6vw, 39px);
+            height: clamp(26px, 7.6vw, 39px);
+            max-height: clamp(30px, 5.4vh, 42px);
+            max-width: clamp(30px, 5.4vh, 42px);
             border-radius: 50%;
             border: 1.5px dashed rgba(255, 255, 255, 0.25);
             background: rgba(255, 255, 255, 0.04);
             color: rgba(255, 255, 255, 0.35);
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-weight: 800;
-            font-size: clamp(0.75rem, 1.9vh, 0.95rem);
+            font-size: clamp(0.72rem, 1.8vh, 0.9rem);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -244,9 +249,9 @@
         .coord-readout {
             text-align: center;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: clamp(0.78rem, 1.8vh, 0.92rem);
+            font-size: clamp(0.76rem, 1.75vh, 0.9rem);
             font-weight: 700;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.06em;
             color: var(--orange);
             flex-shrink: 0;
         }
@@ -473,7 +478,7 @@
                 </div>
             </div>
 
-            <div class="coord-readout" id="coord-readout">N 00 00,000  W 00 00,000</div>
+            <div class="coord-readout" id="coord-readout">N 00° 00,000  W 00° 00,000</div>
         </section>
 
         <!-- 2. Botones de Acción -->
@@ -518,7 +523,7 @@
             '9': '#05070B'  // Negro
         };
 
-        // Estado: 7 dígitos para Latitud y 7 para Longitud (00 00,000)
+        // Estado: 7 dígitos para Latitud y 7 para Longitud (00° 00,000)
         const TOTAL_SLOTS = 7;
         const latDigits = Array(TOTAL_SLOTS).fill('0');
         const lonDigits = Array(TOTAL_SLOTS).fill('0');
@@ -539,18 +544,18 @@
 
         const slotButtons = { lat: [], lon: [] };
 
-        // Construir fila de 7 casilleros con formato 00 00,000
+        // Construir fila de 7 casilleros con formato 00° 00,000
         function buildSlotRow(container, rowKey) {
             container.innerHTML = '';
             for (let i = 0; i < TOTAL_SLOTS; i++) {
                 if (i === 2) {
-                    const space = document.createElement('span');
-                    space.className = 'sep-char space-sep';
-                    space.innerHTML = '&nbsp;';
-                    container.appendChild(space);
+                    const deg = document.createElement('span');
+                    deg.className = 'sep-char deg-sep';
+                    deg.textContent = '°';
+                    container.appendChild(deg);
                 } else if (i === 4) {
                     const comma = document.createElement('span');
-                    comma.className = 'sep-char';
+                    comma.className = 'sep-char comma-sep';
                     comma.textContent = ',';
                     container.appendChild(comma);
                 }
@@ -611,7 +616,7 @@
         }
 
         function formatDigits(arr) {
-            return `${arr[0]}${arr[1]} ${arr[2]}${arr[3]},${arr[4]}${arr[5]}${arr[6]}`;
+            return `${arr[0]}${arr[1]}° ${arr[2]}${arr[3]},${arr[4]}${arr[5]}${arr[6]}`;
         }
 
         function updateUI() {
@@ -691,15 +696,15 @@
         function generateCoordsCanvas() {
             const canvas = document.createElement('canvas');
             const targetWidth = 300;
-            const paddingX = 12;
             const paddingY = 14;
             const rowGap = 16;
-            const axisWidth = 22;
-            const dotDiameter = 28;
+            const axisWidth = 20;
+            const dotDiameter = 25;
             const radius = dotDiameter / 2;
-            const dotGap = 4;
-            const spaceGap = 10;
-            const commaWidth = 8;
+            const dotGap = 3.5;
+            const degWidth = 14;
+            const degExtraSpace = 7;
+            const commaWidth = 7;
 
             canvas.width = targetWidth;
             canvas.height = (paddingY * 2) + (dotDiameter * 2) + rowGap;
@@ -708,16 +713,23 @@
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Ancho total de una fila: Eje + 7 círculos + 6 huecos base + espacio + coma
-            const rowContentWidth = axisWidth + (7 * dotDiameter) + (6 * dotGap) + (spaceGap - dotGap) + commaWidth;
-            const startX = (targetWidth - rowContentWidth) / 2;
+            // Ancho total de una fila: Eje + 7 círculos + 6 huecos base + símbolo ° + espacio extra + coma
+            const rowContentWidth =
+                axisWidth +
+                (7 * dotDiameter) +
+                (6 * dotGap) +
+                degWidth +
+                degExtraSpace +
+                commaWidth;
+
+            const startX = Math.max(8, (targetWidth - rowContentWidth) / 2);
 
             function drawRow(axisChar, digits, centerY) {
                 let cursorX = startX;
 
                 // Letra del eje (N/S/E/W)
                 ctx.fillStyle = '#090b10';
-                ctx.font = '800 18px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+                ctx.font = '800 17px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'middle';
                 ctx.fillText(axisChar, cursorX, centerY + 1);
@@ -725,13 +737,18 @@
 
                 for (let i = 0; i < TOTAL_SLOTS; i++) {
                     if (i === 2) {
-                        cursorX += (spaceGap - dotGap);
-                    } else if (i === 4) {
-                        ctx.fillStyle = '#57606a';
-                        ctx.font = '800 18px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+                        ctx.fillStyle = '#090b10';
+                        ctx.font = '800 17px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
                         ctx.textAlign = 'center';
                         ctx.textBaseline = 'middle';
-                        ctx.fillText(',', cursorX + (commaWidth / 2) - 1, centerY + 5);
+                        ctx.fillText('°', cursorX + (degWidth / 2), centerY + 1);
+                        cursorX += degWidth + degExtraSpace;
+                    } else if (i === 4) {
+                        ctx.fillStyle = '#57606a';
+                        ctx.font = '800 17px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(',', cursorX + (commaWidth / 2) - 1, centerY + 4);
                         cursorX += commaWidth;
                     }
 
