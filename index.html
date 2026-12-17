@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>CHROORDENADAS</title>
     <style>
-        /* Variables de entorno neón oscuro */
         :root {
             --bg-color: #090b10;
             --surface: #121620;
@@ -18,7 +17,6 @@
             --orange-glow: 0 0 18px rgba(255, 107, 0, 0.35);
         }
 
-        /* Reset estricto sin scroll ni selección accidental */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -43,7 +41,6 @@
                 radial-gradient(circle at 82% 88%, rgba(255, 107, 0, 0.07) 0%, transparent 45%);
         }
 
-        /* Contenedor principal fluido ajustado a 100dvh */
         .app-container {
             width: 100%;
             max-width: 540px;
@@ -56,7 +53,6 @@
             gap: clamp(0.4rem, 1.1vh, 0.75rem);
         }
 
-        /* 1. Visor superior */
         .visor-section {
             background: var(--surface);
             border: 1px solid rgba(0, 229, 255, 0.22);
@@ -120,7 +116,6 @@
             box-shadow: 0 0 12px rgba(255, 82, 82, 0.35);
         }
 
-        /* Bloque de coordenadas (Lat / Lon) */
         .coords-visor {
             background: var(--visor-bg);
             border: 1px solid rgba(255, 255, 255, 0.07);
@@ -142,7 +137,6 @@
             width: 100%;
         }
 
-        /* Selector de eje N/S y E/W */
         .axis-select {
             appearance: none;
             -webkit-appearance: none;
@@ -174,7 +168,6 @@
             color: #ffffff;
         }
 
-        /* Grupo de casilleros de dígitos 00° 00,000 */
         .digits-group {
             display: flex;
             align-items: center;
@@ -244,7 +237,6 @@
             box-shadow: 0 0 14px rgba(255, 107, 0, 0.7);
         }
 
-        /* Lectura de texto discreta */
         .coord-readout {
             text-align: center;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -255,7 +247,6 @@
             flex-shrink: 0;
         }
 
-        /* 2. Botones de acción */
         .actions-section {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -299,7 +290,6 @@
             transform: scale(0.97);
         }
 
-        /* 3. Paleta inferior 2x5 */
         .palette-section {
             background: var(--surface);
             border: 1px solid rgba(255, 107, 0, 0.22);
@@ -362,7 +352,6 @@
             text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
         }
 
-        /* 4. Footer */
         .app-footer {
             text-align: center;
             font-size: 0.76rem;
@@ -387,7 +376,6 @@
             text-shadow: 0 0 12px rgba(255, 107, 0, 0.55);
         }
 
-        /* Modal PNG limpio */
         .modal {
             position: fixed;
             inset: 0;
@@ -447,7 +435,6 @@
 </head>
 <body>
     <main class="app-container">
-        <!-- 1. Visor Superior -->
         <section class="visor-section">
             <div class="header-controls">
                 <div class="brand-wrap">
@@ -458,7 +445,6 @@
             </div>
 
             <div class="coords-visor">
-                <!-- Fila Latitud (N/S) -->
                 <div class="coord-row">
                     <select id="lat-axis" class="axis-select" aria-label="Eje Latitud">
                         <option value="N" selected>N</option>
@@ -467,7 +453,6 @@
                     <div class="digits-group" id="lat-slots"></div>
                 </div>
 
-                <!-- Fila Longitud (E/W) -->
                 <div class="coord-row">
                     <select id="lon-axis" class="axis-select" aria-label="Eje Longitud">
                         <option value="W" selected>W</option>
@@ -480,24 +465,20 @@
             <div class="coord-readout" id="coord-readout">N 00° 00,000  W 00° 00,000</div>
         </section>
 
-        <!-- 2. Botones de Acción -->
         <section class="actions-section">
             <button type="button" class="action-btn" id="copy-btn">Copiar Coords</button>
             <button type="button" class="action-btn secondary" id="download-btn">Descargar PNG</button>
         </section>
 
-        <!-- 3. Paleta Inferior 2x5 -->
         <section class="palette-section">
             <div class="palette-grid" id="palette"></div>
         </section>
 
-        <!-- 4. Footer -->
         <footer class="app-footer">
             Desarrollado por <a href="https://www.instagram.com/fran_giga/" target="_blank" rel="noopener noreferrer">fran_giga</a>
         </footer>
     </main>
 
-    <!-- Modal de Vista Previa PNG -->
     <div class="modal" id="preview-modal" role="dialog" aria-modal="true">
         <div class="modal-content">
             <div class="img-frame">
@@ -508,56 +489,327 @@
     </div>
 
     <script>
-        // Mapa cromático exacto 0-9 de CHROMA-NUM
-        const COLOR_MAP = {
-            '0': '#FFFFFF', // Blanco
-            '1': '#FF1744', // Rojo
-            '2': '#FF7B00', // Naranja
-            '3': '#FFE600', // Amarillo
-            '4': '#00E676', // Verde
-            '5': '#00B0FF', // Azul
-            '6': '#3D5AFE', // Añil
-            '7': '#AA00FF', // Violeta
-            '8': '#8E99A8', // Gris
-            '9': '#05070B'  // Negro
-        };
+        (function () {
+            const COLOR_MAP = {
+                '0': '#FFFFFF',
+                '1': '#FF1744',
+                '2': '#FF7B00',
+                '3': '#FFE600',
+                '4': '#00E676',
+                '5': '#00B0FF',
+                '6': '#3D5AFE',
+                '7': '#AA00FF',
+                '8': '#8E99A8',
+                '9': '#05070B'
+            };
 
-        // Estado: 7 dígitos para Latitud y 7 para Longitud (00° 00,000)
-        const TOTAL_SLOTS = 7;
-        const latDigits = Array(TOTAL_SLOTS).fill('0');
-        const lonDigits = Array(TOTAL_SLOTS).fill('0');
-        let activeTarget = { row: 'lat', index: 0 };
+            const TOTAL_SLOTS = 7;
+            const latDigits = ['0', '0', '0', '0', '0', '0', '0'];
+            const lonDigits = ['0', '0', '0', '0', '0', '0', '0'];
+            let activeTarget = { row: 'lat', index: 0 };
 
-        const latAxisEl = document.getElementById('lat-axis');
-        const lonAxisEl = document.getElementById('lon-axis');
-        const latSlotsEl = document.getElementById('lat-slots');
-        const lonSlotsEl = document.getElementById('lon-slots');
-        const readoutEl = document.getElementById('coord-readout');
-        const paletteEl = document.getElementById('palette');
-        const clearBtn = document.getElementById('clear-btn');
-        const copyBtn = document.getElementById('copy-btn');
-        const downloadBtn = document.getElementById('download-btn');
-        const modal = document.getElementById('preview-modal');
-        const previewImg = document.getElementById('preview-img');
-        const closeModalBtn = document.getElementById('close-modal-btn');
+            const latAxisEl = document.getElementById('lat-axis');
+            const lonAxisEl = document.getElementById('lon-axis');
+            const latSlotsEl = document.getElementById('lat-slots');
+            const lonSlotsEl = document.getElementById('lon-slots');
+            const readoutEl = document.getElementById('coord-readout');
+            const paletteEl = document.getElementById('palette');
+            const clearBtn = document.getElementById('clear-btn');
+            const copyBtn = document.getElementById('copy-btn');
+            const downloadBtn = document.getElementById('download-btn');
+            const modal = document.getElementById('preview-modal');
+            const previewImg = document.getElementById('preview-img');
+            const closeModalBtn = document.getElementById('close-modal-btn');
 
-        const slotButtons = { lat: [], lon: [] };
+            const slotButtons = { lat: [], lon: [] };
 
-        // Construir fila de 7 casilleros con formato 00° 00,000
-        function buildSlotRow(container, rowKey) {
-            container.innerHTML = '';
-            for (let i = 0; i < TOTAL_SLOTS; i++) {
-                if (i === 2) {
-                    const deg = document.createElement('span');
-                    deg.className = 'sep-char deg-sep';
-                    deg.textContent = '°';
-                    container.appendChild(deg);
-                } else if (i === 4) {
-                    const comma = document.createElement('span');
-                    comma.className = 'sep-char comma-sep';
-                    comma.textContent = ',';
-                    container.appendChild(comma);
+            function buildSlotRow(container, rowKey) {
+                container.innerHTML = '';
+                slotButtons[rowKey] = [];
+
+                for (let i = 0; i < TOTAL_SLOTS; i++) {
+                    if (i === 2) {
+                        const deg = document.createElement('span');
+                        deg.className = 'sep-char deg-sep';
+                        deg.textContent = '\u00B0';
+                        container.appendChild(deg);
+                    } else if (i === 4) {
+                        const comma = document.createElement('span');
+                        comma.className = 'sep-char comma-sep';
+                        comma.textContent = ',';
+                        container.appendChild(comma);
+                    }
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'slot-btn';
+                    btn.setAttribute('aria-label', (rowKey === 'lat' ? 'Latitud' : 'Longitud') + ' digito ' + (i + 1));
+                    btn.addEventListener('click', function () {
+                        activeTarget = { row: rowKey, index: i };
+                        updateUI();
+                    });
+
+                    container.appendChild(btn);
+                    slotButtons[rowKey].push(btn);
+                }
+            }
+
+            function buildPalette() {
+                paletteEl.innerHTML = '';
+                const keys = Object.keys(COLOR_MAP);
+                for (let k = 0; k < keys.length; k++) {
+                    const num = keys[k];
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'palette-btn';
+                    btn.style.backgroundColor = COLOR_MAP[num];
+                    btn.textContent = num;
+                    btn.setAttribute('aria-label', num);
+
+                    if (num === '0' || num === '3' || num === '4') {
+                        btn.classList.add('dark-text');
+                    } else {
+                        btn.classList.add('light-text');
+                    }
+                    if (num === '9') {
+                        btn.classList.add('nine-btn');
+                    }
+
+                    btn.addEventListener('click', function () {
+                        setActiveDigit(num);
+                    });
+                    paletteEl.appendChild(btn);
+                }
+            }
+
+            function setActiveDigit(num) {
+                const row = activeTarget.row;
+                const index = activeTarget.index;
+                if (row === 'lat') {
+                    latDigits[index] = num;
+                    if (index < TOTAL_SLOTS - 1) {
+                        activeTarget.index = index + 1;
+                    } else {
+                        activeTarget = { row: 'lon', index: 0 };
+                    }
+                } else {
+                    lonDigits[index] = num;
+                    if (index < TOTAL_SLOTS - 1) {
+                        activeTarget.index = index + 1;
+                    }
+                }
+                updateUI();
+            }
+
+            function formatDigits(arr) {
+                return arr[0] + arr[1] + '\u00B0 ' + arr[2] + arr[3] + ',' + arr[4] + arr[5] + arr[6];
+            }
+
+            function updateUI() {
+                const rows = ['lat', 'lon'];
+                for (let r = 0; r < rows.length; r++) {
+                    const rowKey = rows[r];
+                    const digits = rowKey === 'lat' ? latDigits : lonDigits;
+                    const buttons = slotButtons[rowKey];
+                    for (let i = 0; i < buttons.length; i++) {
+                        const btn = buttons[i];
+                        const digit = digits[i];
+                        btn.className = 'slot-btn filled';
+                        btn.style.backgroundColor = COLOR_MAP[digit];
+                        btn.textContent = '';
+
+                        if (digit === '9') {
+                            btn.classList.add('stroke-nine');
+                        }
+                        if (activeTarget.row === rowKey && activeTarget.index === i) {
+                            btn.classList.add('active');
+                        }
+                    }
                 }
 
-                const btn = document.createElement('button');
-                btn.type = 'button';
+                readoutEl.textContent = latAxisEl.value + ' ' + formatDigits(latDigits) + '  ' + lonAxisEl.value + ' ' + formatDigits(lonDigits);
+            }
+
+            window.addEventListener('keydown', function (e) {
+                if (e.key >= '0' && e.key <= '9') {
+                    setActiveDigit(e.key);
+                }
+            });
+
+            latAxisEl.addEventListener('change', updateUI);
+            lonAxisEl.addEventListener('change', updateUI);
+
+            clearBtn.addEventListener('click', function () {
+                for (let i = 0; i < TOTAL_SLOTS; i++) {
+                    latDigits[i] = '0';
+                    lonDigits[i] = '0';
+                }
+                activeTarget = { row: 'lat', index: 0 };
+                updateUI();
+            });
+
+            copyBtn.addEventListener('click', function () {
+                const text = latAxisEl.value + ' ' + formatDigits(latDigits) + ' ' + lonAxisEl.value + ' ' + formatDigits(lonDigits);
+                const showFeedback = function () {
+                    const original = copyBtn.textContent;
+                    copyBtn.textContent = '\u00A1Copiado!';
+                    copyBtn.style.borderColor = '#00e5ff';
+                    copyBtn.style.boxShadow = '0 0 18px rgba(0, 229, 255, 0.45)';
+                    setTimeout(function () {
+                        copyBtn.textContent = original;
+                        copyBtn.style.borderColor = '';
+                        copyBtn.style.boxShadow = '';
+                    }, 1500);
+                };
+
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text).then(showFeedback).catch(function () {
+                        fallbackCopy(text, showFeedback);
+                    });
+                } else {
+                    fallbackCopy(text, showFeedback);
+                }
+            });
+
+            function fallbackCopy(text, onSuccess) {
+                try {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = text;
+                    textarea.style.position = 'fixed';
+                    textarea.style.opacity = '0';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    if (document.execCommand('copy')) {
+                        onSuccess();
+                    }
+                    document.body.removeChild(textarea);
+                } catch (e) {}
+            }
+
+            function generateCoordsCanvas() {
+                const canvas = document.createElement('canvas');
+                const targetWidth = 300;
+                const paddingY = 14;
+                const rowGap = 16;
+                const axisWidth = 20;
+                const dotDiameter = 25;
+                const radius = dotDiameter / 2;
+                const dotGap = 3.5;
+                const degWidth = 14;
+                const degExtraSpace = 7;
+                const commaWidth = 7;
+
+                canvas.width = targetWidth;
+                canvas.height = (paddingY * 2) + (dotDiameter * 2) + rowGap;
+
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                const rowContentWidth =
+                    axisWidth +
+                    (7 * dotDiameter) +
+                    (6 * dotGap) +
+                    degWidth +
+                    degExtraSpace +
+                    commaWidth;
+
+                const startX = Math.max(8, (targetWidth - rowContentWidth) / 2);
+
+                function drawRow(axisChar, digits, centerY) {
+                    let cursorX = startX;
+
+                    ctx.fillStyle = '#090b10';
+                    ctx.font = '800 17px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(axisChar, cursorX, centerY + 1);
+                    cursorX += axisWidth;
+
+                    for (let i = 0; i < TOTAL_SLOTS; i++) {
+                        if (i === 2) {
+                            ctx.fillStyle = '#57606a';
+                            ctx.font = '800 17px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText('\u00B0', cursorX + (degWidth / 2), centerY + 1);
+                            cursorX += degWidth + degExtraSpace;
+                        } else if (i === 4) {
+                            ctx.fillStyle = '#57606a';
+                            ctx.font = '800 17px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(',', cursorX + (commaWidth / 2) - 1, centerY + 4);
+                            cursorX += commaWidth;
+                        }
+
+                        const cx = cursorX + radius;
+                        const digit = digits[i];
+
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.arc(cx, centerY, radius, 0, Math.PI * 2);
+                        ctx.fillStyle = COLOR_MAP[digit];
+                        ctx.shadowColor = 'rgba(9, 11, 16, 0.14)';
+                        ctx.shadowBlur = 4;
+                        ctx.shadowOffsetY = 1.5;
+                        ctx.fill();
+                        ctx.restore();
+
+                        if (digit === '0') {
+                            ctx.beginPath();
+                            ctx.arc(cx, centerY, radius - 0.75, 0, Math.PI * 2);
+                            ctx.strokeStyle = '#d0d7de';
+                            ctx.lineWidth = 1.5;
+                            ctx.stroke();
+                        }
+
+                        cursorX += dotDiameter + dotGap;
+                    }
+                }
+
+                drawRow(latAxisEl.value, latDigits, paddingY + radius);
+                drawRow(lonAxisEl.value, lonDigits, paddingY + dotDiameter + rowGap + radius);
+
+                return canvas;
+            }
+
+            downloadBtn.addEventListener('click', function () {
+                const canvas = generateCoordsCanvas();
+                previewImg.src = canvas.toDataURL('image/png');
+
+                canvas.toBlob(function (blob) {
+                    if (!blob) return;
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'chroordenadas-' + latAxisEl.value + latDigits.join('') + '-' + lonAxisEl.value + lonDigits.join('') + '.png';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(function () {
+                        URL.revokeObjectURL(url);
+                    }, 1000);
+                }, 'image/png');
+
+                modal.classList.add('active');
+            });
+
+            closeModalBtn.addEventListener('click', function () {
+                modal.classList.remove('active');
+            });
+
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+
+            buildPalette();
+            buildSlotRow(latSlotsEl, 'lat');
+            buildSlotRow(lonSlotsEl, 'lon');
+            updateUI();
+        })();
+    </script>
+</body>
+</html>
